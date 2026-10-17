@@ -1723,7 +1723,7 @@ void FtSwarmScreenRemote::addMembers( void ) {
   sprintf( text, TRANSLATE( "Type: %s", "Typ:  %s" ), FTSWARMQUICKCONFIG[ nvs.events.quickConfig[nvs.events.activeConfig] ] );
   addText( FTSWARM_OLED_MAINSCREEN, FTSWARM_ALIGNLEFT, text );
 
-  sprintf( text, "Cfg:  %d", nvs.events.activeConfig );
+  sprintf( text, "Cfg:  %d", nvs.events.activeConfig +1);
   addText( FTSWARM_OLED_MAINSCREEN, FTSWARM_ALIGNLEFT, text );
 
   // show connected controller
@@ -1731,8 +1731,12 @@ void FtSwarmScreenRemote::addMembers( void ) {
        ( nvs.events.quickConfig[nvs.events.activeConfig] != FTSWARM_CFG_INDIVIDUAL ) ) {
 
     SwOSIO *actor = myOSSwarm.getIO( nvs.events.events[ nvs.events.activeConfig ][0].actor );
-    sprintf( text, "Ctrl: %s", actor->getCtrl()->getAliasOrName() );
-    addText( FTSWARM_OLED_MAINSCREEN, FTSWARM_ALIGNLEFT, text );
+    if (actor) { 
+      sprintf( text, "Ctrl: %s", actor->getCtrl()->getAliasOrName() );
+      addText( FTSWARM_OLED_MAINSCREEN, FTSWARM_ALIGNLEFT, text );
+    } else {
+      addText( FTSWARM_OLED_MAINSCREEN, FTSWARM_ALIGNLEFT, "Controller is offline.");
+    }
   }
 
 }
