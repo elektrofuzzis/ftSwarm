@@ -1052,7 +1052,7 @@ void MenuIOConfig::run( void ) {
     if (pageOffset > 0) add( TRANSLATE("previous page", "Vorherige Seite"), "", MENU_PREVIOUS, '<' );
     if ( ( morePages ) || (pageOffset > 0) ) printf("\n");
 
-    if ( io->handlesEvents() ) {
+    if ( (io) && ( io->handlesEvents() ) ) {
 
       if ( maxEvent < MAXNVSEVENTS ) add( TRANSLATE("add event", "neues Event"), "", MENU_ADD, '+' );
       if ( maxEvent >= 0           ) {
