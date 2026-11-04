@@ -277,7 +277,7 @@ class SwOSIO : public SwOSObj {
     virtual bool handlesEvents( void )  { return false; };
 
     virtual void operate( void ) { };
-    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter );
+    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct );
 
     // get my raw value
     virtual int32_t getValueI32( void ) { return FTSWARM_NANI32; };
@@ -299,10 +299,11 @@ class SwOSEventHandler {
 
     SwOSTriggerMath      triggerMath;
     SwOSIO               *actor    = NULL;
+    FtSwarmTriggerFct_t  fct = FTSWARM_DEFAULTFCT;
     FtSwarmTriggerParameter parameter = { 0 };
     SwOSEventHandler     *next     = NULL;
 
-    SwOSEventHandler( SwOSTriggerMath triggerMath, SwOSIO *actor, FtSwarmTriggerParameter parameter );
+    SwOSEventHandler( SwOSTriggerMath triggerMath, SwOSIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter parameter );
     ~SwOSEventHandler( );
 };
 
@@ -313,7 +314,7 @@ class SwOSEventInput {
    ~SwOSEventInput();
     bool deleteEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, SwOSIO *actor );
     void deleteEvents( void );
-    bool addEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, SwOSIO *actor, FtSwarmTriggerParameter parameter );
+    bool addEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, SwOSIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter parameter );
     void trigger( FtSwarmTrigger_t triggerEvent, int32_t sensor, int32_t delta );
 };
 

@@ -53,9 +53,9 @@ const IOCmdList_t IOCmdList [CLICMD_MAX] = {
   { "getSpeed", false, 0, 0},
   { "setMotionType", true, 1, 1},
   { "getMotionType", false, 0, 0},
-  { "onTrigger", true, 5, 6},
-  { "onTriggerLR", true, 5, 6},
-  { "onTriggerFB", true, 5, 6},
+  { "onTrigger", true, 6, 7},
+  { "onTriggerLR", true, 6, 7},
+  { "onTriggerFB", true, 6, 7},
   { "setPosition", true, 1, 1},
   { "getPosition", false, 0, 0},
   { "setOffset", true, 1, 1},
@@ -124,17 +124,17 @@ Input commands (A1..A6):
   getCelcius()
   getFahrenheit()
   getToggle()
-  onTrigger( triggerEvent, operator, operand1, operand2, actor, p1)
-  onTrigger( triggerEvent, operator, operand1, operand2, actor)
+  onTrigger( triggerEvent, operator, operand1, operand2, actor, fct, p1)
+  onTrigger( triggerEvent, operator, operand1, operand2, actor, fct)
     
 Joystick commands (JOY1..JOY2):
   subscribe( int hysteresis )
   unsubscribe()
   getValue()
-  onTriggerLR( triggerEvent, operator, operand1, operand2, actor, p1)
-  onTriggerLR( triggerEvent, operator, operand1, operand2, actor)
-  onTriggerFB( triggerEvent, operator, operand1, operand2, actor, p1)
-  onTriggerFB( triggerEvent, operator, operand1, operand2, actor)
+  onTriggerLR( triggerEvent, operator, operand1, operand2, actor, fct, p1)
+  onTriggerLR( triggerEvent, operator, operand1, operand2, actor, fct)
+  onTriggerFB( triggerEvent, operator, operand1, operand2, actor, fct, p1)
+  onTriggerFB( triggerEvent, operator, operand1, operand2, actor, fct)
 
 DC-Motor commands (M1..M8):
   getIOType()
@@ -190,8 +190,8 @@ ftPixel commands (LED1..LED18):
 I2C commands:
   setRegister( register, value )
   getRegister( register )
-  onTrigger( triggerEvent, operator, operand1, operand2, actor, p1)
-  onTrigger( triggerEvent, operator, operand1, operand2, actor)
+  onTrigger( triggerEvent, operator, operand1, operand2, actor, fct, p1)
+  onTrigger( triggerEvent, operator, operand1, operand2, actor, fct)
 
 CAN commands:
   send( id, payload0, ..., payload7 )   - send a CAN datagram, up to 8 payload bytes
@@ -713,14 +713,16 @@ void SwOSCLI::executeInputCmd( void ) {
                                      ( parameter[2].inRange( "operand1", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                      ( parameter[3].inRange( "operand2", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                      ( parameter[4].isIO() ) &&
-                                     ( ( maxParameter < 5 ) || parameter[5].isNumber() ) ) {
+                                     ( parameter[5].isNumber() ) &&
+                                     ( ( maxParameter < 6 ) || parameter[5].isNumber() ) ) {
                                   io->lock();
-                                  p.setValue( ( maxParameter >= 5 ) ? parameter[5].getNumber() : 0 );
+                                  p.setValue( ( maxParameter >= 6 ) ? parameter[6].getNumber() : 0 );
                                   ((SwOSInput *)io)->addEvent(  (FtSwarmTrigger_t)parameter[0].getNumber(), 
                                                                 (FtSwarmOperator_t)parameter[1].getNumber(), 
                                                                 (FtSwarmOperand_t)parameter[2].getNumber(), 
                                                                 (FtSwarmOperand_t)parameter[3].getNumber(), 
                                                                 parameter[4].getIO(), 
+                                                                (FtSwarmTriggerFct_t)parameter[5].getNumber(),
                                                                 p );
                                   io->unlock();
                                   OK( );
@@ -922,14 +924,16 @@ void SwOSCLI::executeJoystickCmd( void ) {
                                    ( parameter[2].inRange( "operand1", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                    ( parameter[3].inRange( "operand2", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                    ( parameter[4].isIO() ) &&
-                                   ( ( maxParameter < 5 ) || parameter[5].isNumber() ) ) {
+                                   ( parameter[5].isNumber( ) ) &&
+                                   ( ( maxParameter < 6 ) || parameter[6].isNumber() ) ) {
                                 io->lock();
-                                p.setValue( ( maxParameter >= 5 ) ? parameter[5].getNumber() : 0 );
+                                p.setValue( ( maxParameter >= 6 ) ? parameter[6].getNumber() : 0 );
                                 ((SwOSJoystick *)io)->lr->addEvent( (FtSwarmTrigger_t)parameter[0].getNumber(), 
                                                                     (FtSwarmOperator_t)parameter[1].getNumber(), 
                                                                     (FtSwarmOperand_t)parameter[2].getNumber(), 
                                                                     (FtSwarmOperand_t)parameter[3].getNumber(), 
                                                                     parameter[4].getIO(), 
+                                                                    (FtSwarmTriggerFct_t)parameter[5].getNumber(), 
                                                                     p );
                                 io->unlock();
                                 OK( );
@@ -941,14 +945,16 @@ void SwOSCLI::executeJoystickCmd( void ) {
                                    ( parameter[2].inRange( "operand1", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                    ( parameter[3].inRange( "operand2", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                    ( parameter[4].isIO() ) &&
-                                   ( ( maxParameter < 5 ) || parameter[5].isNumber() ) ) {
+                                   ( parameter[5].isIO() ) &&
+                                   ( ( maxParameter < 6 ) || parameter[6].isNumber() ) ) {
                                 io->lock();
-                                p.setValue( ( maxParameter >= 5 ) ? parameter[5].getNumber() : 0 );
+                                p.setValue( ( maxParameter >= 6 ) ? parameter[6].getNumber() : 0 );
                                 ((SwOSJoystick *)io)->fb->addEvent( (FtSwarmTrigger_t)parameter[0].getNumber(), 
                                                                     (FtSwarmOperator_t)parameter[1].getNumber(), 
                                                                     (FtSwarmOperand_t)parameter[2].getNumber(), 
                                                                     (FtSwarmOperand_t)parameter[3].getNumber(), 
                                                                     parameter[4].getIO(), 
+                                                                    (FtSwarmTriggerFct_t)parameter[5].getNumber(), 
                                                                     p );
                                 io->unlock();
                                 OK( );
@@ -1075,14 +1081,16 @@ void SwOSCLI::executeI2CCmd( void ) {
                                      ( parameter[2].inRange( "operand1", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                      ( parameter[3].inRange( "operand2", 0, FTSWARM_MAXOPERAND-1, response ) ) &&
                                      ( parameter[4].isIO() ) &&
-                                     ( ( maxParameter < 5 ) || parameter[5].isNumber() ) ) {
+                                     ( parameter[5].isNumber() ) &&
+                                     ( ( maxParameter < 6 ) || parameter[6].isNumber() ) ) {
                                   io->lock();
-                                  p.setValue( ( maxParameter >= 5 ) ? parameter[5].getNumber() : 0 );
+                                  p.setValue( ( maxParameter >= 6 ) ? parameter[6].getNumber() : 0 );
                                   ((SwOSI2C *)io)->addEvent( (FtSwarmTrigger_t)parameter[0].getNumber(), 
                                                              (FtSwarmOperator_t)parameter[1].getNumber(), 
                                                              (FtSwarmOperand_t)parameter[2].getNumber(), 
                                                              (FtSwarmOperand_t)parameter[3].getNumber(), 
                                                              parameter[4].getIO(), 
+                                                             (FtSwarmTriggerFct_t)parameter[5].getNumber(), 
                                                              p );
                                   io->unlock();
                                   OK( );
@@ -1452,7 +1460,8 @@ void SwOSCLI::evalComplexCommand( char *token, bool *loggedIn ) {
 
   if ( ( cmd==CLICMD_onTrigger ) || ( cmd==CLICMD_onTriggerLR ) || ( cmd==CLICMD_onTriggerFB ) ) {
     if ( !parameter[4].isIO() ) { Error( ERROR_IOEXPECTED ); return; }
-    if ( ( maxParameter >= 5 ) && !parameter[5].isNumber() ) { Error( ERROR_NUMBEREXPECTED ); return; }
+    if ( !parameter[5].isNumber() ) { Error( ERROR_NUMBEREXPECTED ); return; }
+    if ( ( maxParameter >= 6 ) && !parameter[6].isNumber() ) { Error( ERROR_NUMBEREXPECTED ); return; }
   }
 
   if ( cmd==CLICMD_subscribe ) {

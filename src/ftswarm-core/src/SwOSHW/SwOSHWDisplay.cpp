@@ -156,11 +156,15 @@ void SwOSPixel::setEffect( FtSwarmTriggerParameter effect ) {
   
 }
 
-void SwOSPixel::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter ) {
+void SwOSPixel::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct ) {
 
   FtSwarmTriggerParameter p = evalTriggerMath( triggerMath, sensor, delta, castColorToUI32( getColor() ), parameter, 0x0, 0xFFFFFF );
 
-  setEffect( p );
+  switch ( fct ) {
+    case FTSWARM_SETEFFECT:     setEffect( p );                break;
+    case FTSWARM_SETCOLOR:      setColor( p.getValue() );      break;
+    case FTSWARM_SETBRIGHTNESS: setBrightness( p.getValue() ); break;
+  }
 
 }
 
@@ -168,7 +172,7 @@ void SwOSPixel::operate( void ) {
 
   CRGB color;
 
-  if ( ( blink ) && ( blink->operate( &color ) ) ) setColor( color );
+  if ( ( blink ) && ( blink->operate( &color ) ) ) setColor(color );
 
 }
 

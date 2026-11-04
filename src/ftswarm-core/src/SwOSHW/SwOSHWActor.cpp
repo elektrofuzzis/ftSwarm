@@ -55,6 +55,27 @@ void SwOSMotor::setSpeed( int16_t speed ) {
 
 }
 
+void SwOSMotor::setTrim( int16_t trim ) {
+
+  if      ( trim < -100 ) this->trim = -100;
+  else if ( trim >  100 ) this->trim =  100;
+  else                    this->trim = trim;
+
+}
+
+int16_t SwOSMotor::trimedSpeed( int16_t speed, int16_t trim ) {
+
+  int16_t result = ( (int32_t) speed * ( 100 + (int32_t) trim ) ) / 100;
+
+  if ( result >  getMaxSpeed() ) result =  getMaxSpeed();
+  if ( result < -getMaxSpeed() ) result = -getMaxSpeed();
+
+  if ( port) printf("SwOSMotor::trimedSpeed port: %d speed: %d trim: %d return %d\n", port, speed, trim, result);
+  
+  return result;
+
+}
+
 void SwOSMotor::apply(void) {
 
   // set speed values
@@ -71,10 +92,13 @@ void SwOSMotor::serialize( Serialize *serialize ) {
   serialize->endObject();
 }
 
-void SwOSMotor::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter ) {
+void SwOSMotor::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct ) {
 
   FtSwarmTriggerParameter p = evalTriggerMath( triggerMath, sensor, delta, getSpeed(), parameter, -getMaxSpeed(), getMaxSpeed() );
-  setSpeed( p.getValue() );
+  switch ( fct ) {
+    case FTSWARM_SETSPEED: setSpeed( p.getValue() ); break;
+    case FTSWARM_SETTRIM:  setTrim( p.getValue() ); break;
+  }
   apply();
 
 }
@@ -155,7 +179,7 @@ void SwOSDCMotor::setupLocal() {
 
 }
 
-int16_t SwOSDCMotor::duty( void ) {
+int16_t SwOSDCMotor::duty( int16_t speed ) {
 
   // calculate pwm duty based on actor + power supply
   
@@ -177,14 +201,16 @@ int16_t SwOSDCMotor::duty( void ) {
 
   // LED            50     10
 
+  // int16_t speed = trimedSpeed( this->speed, trim );
+
   // speed zer0 is a 0 duty as well
   if ( speed == 0 ) return 0;
 
   // SWOSIO_MOTOR: Range 0..4095, no corrections
   if ( ioType == SWOSIO_MOTOR ) return abs(speed);
   
-    // DC Motors 100 % = 4095
-  if ( ( speed <= -100 ) || ( speed >= 100 ) ) return 4095;
+  // DC Motors 100 % = 4095
+  // if ( ( speed <= -100 ) || ( speed >= 100 ) ) return 4095;
   
   // set motor type specific parameters
   int32_t x45  = 2700;  // 4.5V power supply
@@ -327,7 +353,8 @@ void SwOSDCMotor::setLocal() {
   // just in case of non-existent HW
   if ( ( IN1 == GPIO_NUM_NC ) || ( IN2 == GPIO_NUM_NC ) ) return;
 
-  if ( ( motionType == FTSWARM_ON ) && ( speed == 0 ) ) {
+  int16_t trimmedSpeed = trimedSpeed( speed, trim );
+  if ( ( motionType == FTSWARM_ON ) && ( trimmedSpeed == 0 ) ) {
     setPWM( 0, 0, IN1, 0 );
     return;
   }
@@ -342,12 +369,12 @@ void SwOSDCMotor::setLocal() {
                         setPWM( 1, 1, IN1, 0 );
                         break;
 
-    case FTSWARM_ON:    if ( speed <  0) {
+    case FTSWARM_ON:    if ( trimmedSpeed <  0) {
                           // SLEEP HIGH, IN1 PWM, IN2 HIGH
-                          setPWM( 0, 1, IN1, duty( ) );
+                          setPWM( 0, 1, IN1, duty( trimmedSpeed ) );
                         } else {
                           // SLEEP HIGH, IN1 HIGH, IN2 PWM
-                          setPWM( 1, 0, IN2, duty( ) );
+                          setPWM( 1, 0, IN2, duty( trimmedSpeed ) );
                         }
                         break;
 
@@ -377,6 +404,7 @@ void SwOSDCMotor::setRemote() {
   cmd.data.actorSpeedCmd.index      = ctrl->getIndex( this );
   cmd.data.actorSpeedCmd.motionType = motionType;
   cmd.data.actorSpeedCmd.speed      = speed;
+  cmd.data.actorSpeedCmd.trim       = trim;
   cmd.data.actorSpeedCmd.rampUpT    = rampUpT;
   cmd.data.actorSpeedCmd.rampUpY    = rampUpY;
   cmd.send( );
@@ -412,11 +440,15 @@ void SwOSDCMotor::setRemote() {
   
 }
 
-void SwOSLamp::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter ) {
+void SwOSLamp::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct ) {
 
   FtSwarmTriggerParameter p = evalTriggerMath( triggerMath, sensor, delta, getSpeed(), parameter, -getMaxSpeed(), getMaxSpeed() );
 
-  setEffect( parameter );
+  switch ( fct ) {
+    case FTSWARM_SETEFFECT:     setEffect( parameter ); break;
+    case FTSWARM_SETBRIGHTNESS: setSpeed( p.getValue() ); break;
+  }
+  
 
 }
 
@@ -468,6 +500,7 @@ void SwOSStepper::setRemote() {
   cmd.data.actorSpeedCmd.index      = ctrl->getIndex( this );
   cmd.data.actorSpeedCmd.motionType = motionType;
   cmd.data.actorSpeedCmd.speed      = speed;
+  cmd.data.actorSpeedCmd.trim       = trim;
   cmd.data.actorSpeedCmd.rampUpT    = 0;
   cmd.data.actorSpeedCmd.rampUpY    = 0;
   cmd.send( );
@@ -477,7 +510,7 @@ void SwOSStepper::setRemote() {
 void SwOSStepper::setLocal() {
 
   if ( ( ctrl->getCPU() == FTSWARMPWRDRIVE_1V141 ) && ( ftPwrDrive ) ) {
-    ftPwrDrive->setMaxSpeed( pwrDriveMotor, speed );
+    ftPwrDrive->setMaxSpeed( pwrDriveMotor, trimedSpeed( speed, trim ) );
   }
 
 }
@@ -707,10 +740,14 @@ void SwOSServo::setOffset( int16_t offset ) {
 
 }
 
-void SwOSServo::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter ) {
+void SwOSServo::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct ) {
 
   FtSwarmTriggerParameter p = evalTriggerMath( triggerMath, sensor, delta, getPosition(), parameter, getMinPosition(), getMaxPosition() );
-  setPosition( p.getValue() );
+
+  switch (fct) {
+    FTSWARM_SETPOSITION: setPosition( p.getValue() ); break;
+    FTSWARM_SETOFFSET:   setOffset( p.getValue() );   break;
+  }
 
 }
 

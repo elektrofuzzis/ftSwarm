@@ -143,6 +143,7 @@ struct actorSpeedCmd_t{
   int16_t speed;  
   uint32_t rampUpT; 
   uint32_t rampUpY;
+  int16_t trim;
 } __attribute__((packed));
 
 struct actorStepperCmd_t{ 

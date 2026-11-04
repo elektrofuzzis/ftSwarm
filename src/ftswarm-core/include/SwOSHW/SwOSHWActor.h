@@ -32,10 +32,12 @@ class SwOSMotor : public SwOSIO {
     // generics
     FtSwarmMotion_t motionType = FTSWARM_COAST;
     int16_t         speed = 0;
+    int16_t         trim  = 0;
 
     // local HW procedures
     virtual void setLocal( ) = 0;
     virtual bool autoCoast( ) { return true; }
+    virtual int16_t trimedSpeed( int16_t speed, int16_t trim );
 
     // remote HW procedures
     virtual void setRemote() { }
@@ -48,7 +50,7 @@ class SwOSMotor : public SwOSIO {
     virtual void            setMotionType( FtSwarmMotion_t motionType );
     virtual FtSwarmMotion_t getMotionType() { return motionType; }; 
     virtual void            serialize( Serialize *serialize ); // serialize object to JSON
-    virtual void            onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter );
+    virtual void            onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct );
     virtual void            operate( void );
     virtual bool            isMotor( void ) { return true; };
     virtual bool            isActor( void ) { return true; };
@@ -61,6 +63,8 @@ class SwOSMotor : public SwOSIO {
     // commands
     virtual void    setSpeed( int16_t speed );
     virtual int16_t getSpeed() { return speed; };
+    virtual void    setTrim( int16_t trim );
+    virtual int16_t getTrim() { return trim; };
     virtual void    apply( void );
     virtual void    halt( void ) { setSpeed(0); apply(); };
     virtual void    setValue( FtSwarmMotion_t motionType, int16_t speed ) { this->motionType = motionType; this->speed = speed; };  // set values                             // get speed
@@ -88,7 +92,7 @@ class SwOSDCMotor : public SwOSMotor {
     // local HW procedures
     virtual void setupLocal( void ) override;
     virtual void setLocal( void ) override;
-    virtual int16_t duty( void );
+    virtual int16_t duty( int16_t duty );
     virtual void setPWM( int16_t xin1, int16_t xin2, gpio_num_t pwm, uint32_t duty );
   
     // remote HW procedures
@@ -124,7 +128,7 @@ class SwOSLamp : public SwOSDCMotor {
 
     SwOSLamp(const char *name, uint8_t port, SwOSCtrl *ctrl, uint8_t flags ):SwOSDCMotor(name, port, ctrl, SWOSIO_LAMP, flags ) {};
 
-    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter );
+    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct );
     virtual void operate( void );
     virtual void serialize( Serialize *serialize );
     virtual bool isLamp( void ) { return true; }; 
@@ -219,7 +223,7 @@ class SwOSLamp : public SwOSDCMotor {
     
     // administrative stuff
     virtual void serialize( Serialize *serialize );
-    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter );
+    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct );
     virtual void adjust( void ) {};
     virtual bool isServo( void ) override { return true; };
     virtual bool isActor( void ) override { return true; };

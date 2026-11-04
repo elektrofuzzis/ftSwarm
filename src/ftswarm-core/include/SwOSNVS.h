@@ -37,13 +37,18 @@ struct SwOSServoParameter_t {
 class SwOSIOUID {
 
   public:
+
     FtSwarmSerialNumber_t serialNumber;
-    SwOSIOType_t ioType;
-    uint8_t port;
+    SwOSIOType_t          ioType;
 
-    SwOSIOUID() { serialNumber = 0; ioType = SWOSIO_UNDEF; port = 0; };
+    struct {
+      uint8_t             port:5;
+      FtSwarmTriggerFct_t fct:3;
+    };
 
-    SwOSIOUID( FtSwarmSerialNumber_t serialNumber, SwOSIOType_t ioType, uint8_t port ) { this->serialNumber = serialNumber; this->ioType = ioType; this->port = port; };
+    SwOSIOUID() { serialNumber = 0; ioType = SWOSIO_UNDEF; port = 0; fct = FTSWARM_DEFAULTFCT; };
+    SwOSIOUID( FtSwarmSerialNumber_t serialNumber, SwOSIOType_t ioType, uint8_t port ) { this->serialNumber = serialNumber; this->ioType = ioType; this->fct = FTSWARM_DEFAULTFCT, this->port = port; };
+    SwOSIOUID( FtSwarmSerialNumber_t serialNumber, SwOSIOType_t ioType, FtSwarmTriggerFct_t fct, uint8_t port ) { this->serialNumber = serialNumber; this->ioType = ioType; this->fct = fct, this->port = port; };
 
     // a UID is null, if the serialNumber is 0
     bool isNull( void) { return ( serialNumber == 0 ); };

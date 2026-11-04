@@ -356,7 +356,7 @@ void SwOSIO::serialize( Serialize *serialize ) {
   serialize->item( SERIALIZE_LITERAL_ACTIVE, ( _alias != NULL ) || isInUse() );
 }
 
-void SwOSIO::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter ) {
+void SwOSIO::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter , FtSwarmTriggerFct_t fct ) {
   SWARM_LOG_ERROR( TRANSLATE( "IO is unable to handle trigger events.", "IO kann Trigger-Events nicht verarbeiten." ) );
 }
 
@@ -422,9 +422,11 @@ SwOSEventHandler::~SwOSEventHandler( ) {
   
 }
 
-SwOSEventHandler::SwOSEventHandler( SwOSTriggerMath triggerMath, SwOSIO *actor, FtSwarmTriggerParameter parameter  ) {
+SwOSEventHandler::SwOSEventHandler( SwOSTriggerMath triggerMath, SwOSIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter parameter  ) {
+
   this->triggerMath = triggerMath;
   this->actor       = actor;
+  this->fct         = fct;
   this->parameter   = parameter;
 
   actor->take();
@@ -455,11 +457,11 @@ SwOSTriggerMath genTriggerMath( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t
 
 }
 
-bool SwOSEventInput::addEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, SwOSIO *actor, FtSwarmTriggerParameter parameter ) {
+bool SwOSEventInput::addEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, SwOSIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter parameter ) {
 
   // first event?
   if (!eventList) {
-    eventList = new SwOSEventHandler( genTriggerMath( triggerEvent, op, v1, v2 ), actor, parameter );
+    eventList = new SwOSEventHandler( genTriggerMath( triggerEvent, op, v1, v2 ), actor, fct, parameter );
     return true;
   }
 
@@ -478,7 +480,7 @@ bool SwOSEventInput::addEvent( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t 
     // EOL?
     if (e->next) e = e->next;
     else {
-      e->next = new SwOSEventHandler( genTriggerMath( triggerEvent, op, v1, v2 ), actor, parameter );
+      e->next = new SwOSEventHandler( genTriggerMath( triggerEvent, op, v1, v2 ), actor, fct, parameter );
       return true;
     }
 
@@ -546,7 +548,7 @@ void SwOSEventInput::trigger( FtSwarmTrigger_t triggerEvent, int32_t sensor, int
     // same trigger type & actor?
     if ( ( e->actor ) && ( e->triggerMath.bits.trigger == triggerEvent ) ) {
 
-      e->actor->onTrigger( e->triggerMath, sensor, delta, e->parameter );
+      e->actor->onTrigger( e->triggerMath, sensor, delta, e->parameter, e->fct );
 
     }
     

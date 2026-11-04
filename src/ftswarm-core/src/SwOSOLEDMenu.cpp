@@ -1933,19 +1933,21 @@ void FtSwarmScreenRemote::configureCatapillar( SwOSCtrl *ctrl, FtSwarmSerialNumb
 
   // JST, RS, RC, XL, Duino
 
-  SwOSIOUID JOY1FBUID = SwOSIOUID( localSN, SWOSIO_JOYSTICK_POTI, FTSWARM_JOY1FB );
-  SwOSIOUID JOY2LRUID = SwOSIOUID( localSN, SWOSIO_JOYSTICK_POTI, FTSWARM_JOY2LR );
-  SwOSIOUID M1UID     = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_M1 );
-  SwOSIOUID M2UID     = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_M2 );
+  SwOSIOUID JOY1FBUID  = SwOSIOUID( localSN,  SWOSIO_JOYSTICK_POTI, FTSWARM_JOY1FB );
+  SwOSIOUID JOY2LRUID  = SwOSIOUID( localSN,  SWOSIO_JOYSTICK_POTI, FTSWARM_JOY2LR );
+  SwOSIOUID M1UIDSpeed = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_SETSPEED, FTSWARM_M1 );
+  SwOSIOUID M1UIDTrim  = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_SETTRIM,  FTSWARM_M1 );
+  SwOSIOUID M2UIDSpeed = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_SETSPEED, FTSWARM_M2 );
+  SwOSIOUID M2UIDTrim  = SwOSIOUID( remoteSN, SWOSIO_XSMOTOR, FTSWARM_SETTRIM,  FTSWARM_M2 );
 
-  SwOSTriggerMath addDelta( FTSWARM_TRIGGERVALUE, FTSWARM_ADD, FTSWARM_ACTORVALUE, FTSWARM_SENSORDELTA );
-  SwOSTriggerMath subtractDelta( FTSWARM_TRIGGERVALUE, FTSWARM_SUBTRACT, FTSWARM_ACTORVALUE, FTSWARM_SENSORDELTA );
+  SwOSTriggerMath assignSensor( FTSWARM_TRIGGERVALUE, FTSWARM_ASSIGN,   FTSWARM_SENSORVALUE, FTSWARM_MAXOPERAND );
+  SwOSTriggerMath multiplySensor( FTSWARM_TRIGGERVALUE, FTSWARM_MULTIPLY, FTSWARM_SENSORVALUE, FTSWARM_CONSTANT );
 
-  // Drive + Steer: JOY1.FB + JOY2.LR M1+M2 (XSMOTOR)
-  nvs.addEvent( new SwOSNVSEvent( JOY1FBUID, M1UID, addDelta, 0 ) );
-  nvs.addEvent( new SwOSNVSEvent( JOY2LRUID, M1UID, addDelta, 0 ) );
-  nvs.addEvent( new SwOSNVSEvent( JOY1FBUID, M2UID, subtractDelta, 0 ) );
-  nvs.addEvent( new SwOSNVSEvent( JOY2LRUID, M2UID, subtractDelta, 0 ) );
+  // Drive + Steer
+  nvs.addEvent( new SwOSNVSEvent( JOY1FBUID, M1UIDSpeed, assignSensor,    0 ) );
+  nvs.addEvent( new SwOSNVSEvent( JOY2LRUID, M1UIDTrim,  multiplySensor,  1 ) );
+  nvs.addEvent( new SwOSNVSEvent( JOY1FBUID, M2UIDSpeed, assignSensor,    0 ) );
+   nvs.addEvent( new SwOSNVSEvent( JOY2LRUID, M2UIDTrim,  multiplySensor, -1 ) );
   strcpy( nvs.events.oledLabel[ nvs.events.activeConfig ][ SWOSLABEL_JOY1FB ], "FB" );
   strcpy( nvs.events.oledLabel[ nvs.events.activeConfig ][ SWOSLABEL_JOY2LR ], "LR" );
 

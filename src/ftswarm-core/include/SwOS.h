@@ -15,7 +15,7 @@
 #define MAXIDENTIFIER 32
 #define MAXACTORS     8
 #define MAXINPUTS     12
-#define SWOSVERSION   "0.8.0"
+#define SWOSVERSION   "0.8.1"
 
 #define SWOS_NOPORT   255
 
@@ -367,6 +367,25 @@ const char FTSWARMOPERAND[ FTSWARM_MAXOPERAND][15] = { TRANSLATE("constant", "Ko
 typedef enum { FTSWARM_EFFECT_NONE, FTSWARM_EFFECT_BLINK } FtSwarmEffect_t;
 typedef enum { FTSWARM_EFFECT_COLOR_BLACK, FTSWARM_EFFECT_COLOR_RED, FTSWARM_EFFECT_COLOR_GREEN, FTSWARM_EFFECT_COLOR_BLUE, FTSWARM_EFFECT_COLOR_YELLOW, FTSWARM_EFFECT_COLOR_ORANGE, FTSWARM_EFFECT_COLOR_CYAN, FTSWARM_EFFECT_COLOR_PINK, FTSWARM_EFFECT_COLOR_MAGENTA, FTSWARM_EFFECT_COLOR_WHITE, FTSWARM_EFFECT_COLOR_MAX } FtSwarmEffectColor_t;
 
+typedef enum {
+  // motor
+  FTSWARM_SETSPEED = 0,
+  FTSWARM_SETTRIM  = 1,
+
+  // servo
+  FTSWARM_SETPOSITION = 0,
+  FTSWARM_SETOFFSET = 1,
+
+  // pixel/lamp
+  FTSWARM_SETEFFECT = 0,
+  FTSWARM_SETCOLOR = 1,
+  FTSWARM_SETBRIGHTNESS = 2,
+
+  // just in case
+  FTSWARM_DEFAULTFCT = 0
+
+} FtSwarmTriggerFct_t;
+
 struct FtSwarmTriggerParameter {
   
   union {
@@ -656,7 +675,7 @@ class FtSwarmSensor : public FtSwarmIO {
     FtSwarmSensor( const char *name, SwOSIOType_t ioType );
 
   public:
-    void onTrigger( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerParameter p1 = {0} ); 
+    void onTrigger( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter p1 = {0} ); 
 };
 
 // **** input / actor classes to use in your sketch ****
@@ -979,8 +998,8 @@ class FtSwarmJoystick : public FtSwarmIO {
     int16_t getLR();         // left/right position
     bool getButtonState();   // button pressed/released
     void getValue( int16_t *FB, int16_t *LR, bool *buttonState );
-    void onTriggerLR( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerParameter p1 = { 0 } ); 
-    void onTriggerFB( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerParameter p1 = { 0 } ); 
+    void onTriggerLR( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter p1 = { 0 } ); 
+    void onTriggerFB( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter p1 = { 0 } ); 
 
 };
 
@@ -1016,7 +1035,7 @@ class FtSwarmI2C : public FtSwarmIO {
     uint8_t getRegister(uint8_t reg);
     void    setRegister(uint8_t reg, uint8_t value);
 
-    void onTrigger( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerParameter p1 = {0} ); 
+    void onTrigger( FtSwarmTrigger_t triggerEvent, FtSwarmOperator_t op, FtSwarmOperand_t v1, FtSwarmOperand_t v2, FtSwarmIO *actor, FtSwarmTriggerFct_t fct, FtSwarmTriggerParameter p1 = {0} ); 
 
 };
 

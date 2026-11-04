@@ -916,6 +916,7 @@ bool SwOSCtrl::setActorSpeed( SwOSCom *com ) {
   io->setMotionType( com->data.actorSpeedCmd.motionType );
   io->setAcceleration( com->data.actorSpeedCmd.rampUpT, com->data.actorSpeedCmd.rampUpY );
   io->setSpeed( com->data.actorSpeedCmd.speed );
+  io->setTrim( com->data.actorSpeedCmd.trim );
   io->apply();
   
   return true;

@@ -1249,7 +1249,7 @@ bool SwOSSwarm::addEvent( SwOSNVSEvent *event ) {
   // sensor or actor doesn't exist
   if ( (!sensor) || (!actor) ) return false;
 
-  return sensor->addEvent( event->triggerMath.bits.trigger, event->triggerMath.bits.op, event->triggerMath.bits.v1, event->triggerMath.bits.v2, actor, event->parameter );
+  return sensor->addEvent( event->triggerMath.bits.trigger, event->triggerMath.bits.op, event->triggerMath.bits.v1, event->triggerMath.bits.v2, actor, event->actor.fct, event->parameter );
 
 }
 

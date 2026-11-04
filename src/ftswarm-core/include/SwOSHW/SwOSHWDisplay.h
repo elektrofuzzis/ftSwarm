@@ -46,7 +46,7 @@ class OLEDMenu;
   
     // administrative stuff
     virtual void serialize( Serialize *serialize );
-    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter );
+    virtual void onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t delta, FtSwarmTriggerParameter parameter, FtSwarmTriggerFct_t fct );
     virtual bool isPixel( void ) { return true; };
     virtual bool isActor( void ) { return true; };
     virtual void operate( void );
