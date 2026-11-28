@@ -69,8 +69,6 @@ int16_t SwOSMotor::trimedSpeed( int16_t speed, int16_t trim ) {
 
   if ( result >  getMaxSpeed() ) result =  getMaxSpeed();
   if ( result < -getMaxSpeed() ) result = -getMaxSpeed();
-
-  if ( port) printf("SwOSMotor::trimedSpeed port: %d speed: %d trim: %d return %d\n", port, speed, trim, result);
   
   return result;
 
@@ -152,9 +150,10 @@ void SwOSDCMotor::setupLocal() {
   };
   if ( IN1 != GPIO_NUM_NC ) io_conf.pin_bit_mask = io_conf.pin_bit_mask | (1ULL << IN1);
   if ( IN2 != GPIO_NUM_NC ) io_conf.pin_bit_mask = io_conf.pin_bit_mask | (1ULL << IN2);
-  #if FTSWARM_HAL_MOTOR_SLEEP != GPIO_NUM_NC
+
+  if ( FTSWARM_HAL_MOTOR_SLEEP != GPIO_NUM_NC ) {
     io_conf.pin_bit_mask = io_conf.pin_bit_mask | (1ULL << FTSWARM_HAL_MOTOR_SLEEP);
-  #endif
+  }
   gpio_config(&io_conf);
   
   // set motor driver off
@@ -162,9 +161,9 @@ void SwOSDCMotor::setupLocal() {
   if ( IN2 != GPIO_NUM_NC ) gpio_set_level( IN2, 0 );
 
   // set motor driver sleep off
-  #if FTSWARM_HAL_MOTOR_SLEEP != GPIO_NUM_NC
+  if ( FTSWARM_HAL_MOTOR_SLEEP != GPIO_NUM_NC ) {
     gpio_set_level( FTSWARM_HAL_MOTOR_SLEEP, 1 );
-  #endif
+  }
 
   // just prepare led channel, don't register yet
   ledc_channel = (ledc_channel_config_t *) calloc( sizeof( ledc_channel_config_t ), 1 );
@@ -202,6 +201,8 @@ int16_t SwOSDCMotor::duty( int16_t speed ) {
   // LED            50     10
 
   // int16_t speed = trimedSpeed( this->speed, trim );
+
+  // printf("SwOSDCMotor::duty %d\n", speed);
 
   // speed zer0 is a 0 duty as well
   if ( speed == 0 ) return 0;
@@ -270,6 +271,8 @@ int16_t SwOSDCMotor::duty( int16_t speed ) {
   }
 
   int16_t duty = xMin + int32_t( (xMax -xMin) ) * abs(speed) / 100;
+
+  // printf("duty %d\n", duty);
 
   return duty;
 
@@ -745,8 +748,8 @@ void SwOSServo::onTrigger( SwOSTriggerMath triggerMath, int32_t sensor, int32_t 
   FtSwarmTriggerParameter p = evalTriggerMath( triggerMath, sensor, delta, getPosition(), parameter, getMinPosition(), getMaxPosition() );
 
   switch (fct) {
-    FTSWARM_SETPOSITION: setPosition( p.getValue() ); break;
-    FTSWARM_SETOFFSET:   setOffset( p.getValue() );   break;
+    case FTSWARM_SETPOSITION:  setPosition( p.getValue() ); break;
+    case FTSWARM_SETOFFSET:    setOffset( p.getValue() );   break;
   }
 
 }
@@ -840,11 +843,23 @@ void SwOSDigitalServo::setLocal(void ) {
   // 1 .. 2 ms pulse mapped to 14-Bit Ticks (819 to 1638)
   float ticks = (3.21255f * p) + 819.2f;
 
-  // set duty
-  ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, channelSERVO, (uint32_t)ticks));
+  uint32_t targetDuty = (uint32_t)ticks;
+  uint32_t currentDuty = ledc_get_duty(LEDC_LOW_SPEED_MODE, channelSERVO);
 
-  // update duty
-  ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channelSERVO));
+  if (currentDuty == 0) {
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, channelSERVO, targetDuty));
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channelSERVO));
+    return;
+  }
+
+  uint32_t dutyDelta = (currentDuty > targetDuty) ? currentDuty - targetDuty : targetDuty - currentDuty;
+  if (dutyDelta == 0) return;
+
+  // Scale travel so a 90-degree move takes about 500 ms.
+  uint32_t fadeTimeMs = (dutyDelta * 500 + 144) / 289;
+  if (fadeTimeMs == 0) fadeTimeMs = 1;
+
+  ESP_ERROR_CHECK(ledc_set_fade_time_and_start(LEDC_LOW_SPEED_MODE, channelSERVO, targetDuty, fadeTimeMs, LEDC_FADE_NO_WAIT));
 
 }
 
@@ -910,7 +925,7 @@ SwOSRCServo::~SwOSRCServo() {
 }
 
 void SwOSRCServo::poti2position( ) {
-  // printf("poti->getValueI32() %d\n", poti->getValueI32());
+
   position = ( ( (float) poti->getValueI32() - minValue ) / ( maxValue - minValue ) * RCSERVO_RESOLUTION ) - offset;
 }
 

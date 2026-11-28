@@ -1903,7 +1903,7 @@ void FtSwarmScreenRemote::configureCar( SwOSCtrl *ctrl, FtSwarmSerialNumber_t lo
   //                others M1 (XS)
   nvs.addEvent( new SwOSNVSEvent( SwOSIOUID( localSN, SWOSIO_JOYSTICK_POTI, FTSWARM_JOY1FB ), 
                                   ( ctrl->getCPU() == FTSWARMRC_1V141 ) ? SwOSIOUID( remoteSN, SWOSIO_WHEELDRIVE, FTSWARM_M4 ) : 
-                                                                          SwOSIOUID( remoteSN, SWOSIO_SMOTOR,     FTSWARM_M1 ), 
+                                                                          SwOSIOUID( remoteSN, SWOSIO_XSMOTOR,    FTSWARM_M1 ), 
                                   SwOSTriggerMath( FTSWARM_TRIGGERVALUE, FTSWARM_ASSIGN, FTSWARM_SENSORVALUE, FTSWARM_MAXOPERAND ),
                                   0
                                 )
@@ -2151,7 +2151,7 @@ bool FtSwarmScreenRemote::eventHandler( FtSwarmScreenEvent_t event, uint8_t id, 
                                               items = 0;
                                               cpu = myOSSwarm.Ctrl[selectedCtrl]->getCPU();
                                               if ( controllerSupport[cpu][FTSWARM_CFG_CAR] )        { xnParam[items] = FTSWARM_CFG_CAR;        str[items] = (char *) TRANSLATE( "Car", "Auto" );                  items++; }
-                                              if ( controllerSupport[cpu][FTSWARM_CFG_CATAPILLAR] ) { xnParam[items] = FTSWARM_CFG_CATAPILLAR; str[items] = (char *) TRANSLATE( "Catapillar", "Raupenfahrzeug" ); items++; }
+                                              if ( controllerSupport[cpu][FTSWARM_CFG_CATAPILLAR] ) { xnParam[items] = FTSWARM_CFG_CATAPILLAR; str[items] = (char *) TRANSLATE( "Caterpillar", "Raupenfahrzeug" ); items++; }
                                               if ( controllerSupport[cpu][FTSWARM_CFG_CRANE] )      { xnParam[items] = FTSWARM_CFG_CRANE;      str[items] = (char *) TRANSLATE( "Crane", "Kran" );                items++; }
                                               if ( controllerSupport[cpu][FTSWARM_CFG_TRAILER] )    { xnParam[items] = FTSWARM_CFG_TRAILER;    str[items] = (char *) TRANSLATE( "Trailer", "Anhaenger" );         items++; }
                                               screenManager.activate( new FtSwarmScreenSelectList( this, sParam, nullptr, FTSWARMSCREENREMOTE_CB_SET_CFG, items, xnParam, str ) );
@@ -2446,8 +2446,8 @@ void FtSwarmScreenCalibrateJoystick::operate( void ) {
   } else if ( status < 0x40 ) {
     // 2nd step: stable value for 3 times?
 
-    value[0] = value[0] >> 1;
-    value[1] = value[1] >> 1;
+    value[0] = value[0] >> 2;
+    value[1] = value[1] >> 2;
     
     if ( ( lastValue[0] == value[0] ) && ( lastValue[1] == value[1] ) ) {
       status += 0x10;
@@ -2462,8 +2462,8 @@ void FtSwarmScreenCalibrateJoystick::operate( void ) {
 
     if ( status > 0x3F ) {
 
-      calibration[0].midValue = value[0]<<1;
-      calibration[1].midValue = value[1]<<1;
+      calibration[0].midValue = value[0]<<2;
+      calibration[1].midValue = value[1]<<2;
 
       text[0]->setText( TRANSLATE( "Save new",     "Kalibrierung" ) );
       text[1]->setText( TRANSLATE( "calibration?", "speichern?" ) );
