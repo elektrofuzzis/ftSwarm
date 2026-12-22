@@ -69,7 +69,7 @@ Serialize::Serialize( char *buffer, size_t bufSize, SerialFormat_t format ) {
 
 void Serialize::reset( void ) {
 
-  if (!buffer) bzero( buffer, bufSize );
+  if (buffer) bzero( buffer, bufSize );
   ptr = 0;
   noSpacer = true;
 
