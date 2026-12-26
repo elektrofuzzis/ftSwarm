@@ -1,0 +1,25 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const languages = { en: `${base}/en/`, de: `${base}/de/` };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The ftSwarm Project</title>
+    <script is:inline define:vars={{ languages }}>
+      const preferred = navigator.languages.find((language) => /^(de|en)(-|$)/i.test(language));
+      window.location.replace(/^de\b/i.test(preferred ?? '') ? languages.de : languages.en);
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>The ftSwarm Project</h1>
+      <ul>
+        <li><a href={languages.en}>English</a></li>
+        <li><a href={languages.de} lang="de">Deutsch</a></li>
+      </ul>
+    </main>
+  </body>
+</html>

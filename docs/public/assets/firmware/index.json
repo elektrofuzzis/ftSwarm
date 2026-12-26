@@ -1,0 +1,41 @@
+[
+  {
+    "version": "0.7.0",
+    "devices": [
+      "ftSwarmRS",
+      "ftSwarmRC",
+      "ftSwarmControlUSBMicro",
+      "ftSwarmControlUSBC",
+      "ftSwarmDuino",
+      "ftSwarmPwrDrive",
+      "ftSwarmJST"
+    ],
+    "languages": ["en", "de"]
+  },
+    {
+    "version": "0.7.1",
+    "devices": [
+      "ftSwarmRS",
+      "ftSwarmRC",
+      "ftSwarmControlUSBMicro",
+      "ftSwarmControlUSBC",
+      "ftSwarmDuino",
+      "ftSwarmPwrDrive",
+      "ftSwarmJST"
+    ],
+    "languages": ["en", "de"]
+  },
+    {
+    "version": "0.8.0",
+    "devices": [
+      "ftSwarmRS",
+      "ftSwarmRC",
+      "ftSwarmControlUSBMicro",
+      "ftSwarmControlUSBC",
+      "ftSwarmDuino",
+      "ftSwarmPwrDrive",
+      "ftSwarmJST"
+    ],
+    "languages": ["en", "de"]
+  }
+]

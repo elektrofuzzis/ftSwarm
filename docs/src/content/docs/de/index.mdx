@@ -1,0 +1,74 @@
+---
+title: "Das ftSwarm Projekt"
+slug: "de"
+tableOfContents: false
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+[![ftSwarm Controllers](/ftSwarm/assets/img/ftSwarmFamily.png)](/ftSwarm/assets/img/ftSwarmFamily.png)
+
+[Neue Version 0.8.0: Beachten Sie den Upgrade Guide!](/ftSwarm/de/firmware/versions)
+
+Ziel des ftSwarm-Projekts ist es, kleine vernetzte Steuerungen für DIY- und Spielzeugmodelle zu bauen. Da sie miteinander vernetzt sind, können sie als Schwarm zusammenarbeiten. 
+
+So können mehrere unabhänge Roboter gemeinsam eine Aufgabe lösen. Bei größeren Modellen können die Steuerungen an verschiedenen Positionen im Modell, jeweils in der Nähe der Aktoren und Sensoren verbaut werden - zusammen steuern sie dann das gesamte Modell.
+
+Ursprünglich enstand das Projekt als möglichst kleine *fischertechnik*-Controller. Da die Montagenuten am Controller jedoch mit Makerbeam-Profilen kompatibel sind, können ftSwarms in vielen DIY-Projekten verwendet werden.
+
+<CardGrid>
+
+<Card title="ftSwarmRS">
+
+[![ftSwarmRS](/ftSwarm/assets/img/ftSwarmRS.png)](/ftSwarm/de/products/ftSwarmRS)
+
+Obwohl der ftSwarmRS mit nur 45,0 x 37,5 x 23.0 mm fast so klein wie eine Streichholzschachtel ist, kann er zwei 9V-DC-Motoren, bis zu sechzehn RGB-LEDs, zwei Servos ansteuern und sechs analoge oder digitale Sensoren auslesen.
+
+</Card>
+
+<Card title="ftSwarmXL">
+
+[![ftSwarmXL](/ftSwarm/assets/img/ftSwarmXL.png)](/ftSwarm/de/products/ftSwarmXL)
+
+Der ftSwarmXL ist für die ganz großen Projekte gedacht. Mit seinen 8 Eingängen für analoge und digitale Sensoren sowie den 8 Ausgängen für 9V-DC-Motoren hat er eine extrem hohe Portdichte in einem nur 75,0 x 45,0 x 14 mm großen Gehäuse.
+
+</Card>
+
+<Card title="ftSwarmControlUSBMicro">
+
+[![ftSwarmControlUSBMicro](/ftSwarm/assets/img/ftSwarmControl.png)](/ftSwarm/de/products/ftSwarmControl)
+
+Als Bedienfeld verfügt der ftSwarmControl neben zwei Joysticks, acht Tasten und einem LCD-Display über die Möglichkeit zwei DC-Motoren zu steuern und vier digitale Sensoren auszulesen. Im Fernbedienungsmodus können einfache Modelle ohne Programmierung gesteuert werden.
+
+</Card>
+
+<Card title="ftSwarmRC">
+
+[![ftSwarmRC](/ftSwarm/assets/img/ftSwarmRC.png)](/ftSwarm/assets/img/ftSwarmRC.png)
+
+Der ftSwarmRC ist ersetzt den 4-Kanal-RC-Empfänger (3246X) als auch den RC-Funk-Empfänger (30272) aus den 1980er Jahren.
+
+Er kann jedoch mehr als die klassischen fischertechnik RC-Empfänger: Es ist möglich sowohl einen Radantrieb, bis zu 4 RC-Servos und normale Motoren sowie bis zu 6 Sensoren steuern.
+
+</Card>
+
+<Card title="ftSwarmPwrDrive">
+
+[![ftSwarmPwrDrive](/ftSwarm/assets/img/ftSwarmPwrDrive.png)](/ftSwarm/de/products/ftSwarmPwrDrive)
+
+Mit dem ftSwarmPwrDrive lassen sich Schrittmotoren im Swarm integrieren. Der Controller wird auf einen ftPwrDrive-Controller aufgesteckt und integriert so die vier Schrittmotoren und fünf Endschalter des ftPwrDrive in den Swarm.
+
+</Card>
+
+<Card title="ftSwarmDuino">
+
+[![ftSwarmDuino](/ftSwarm/assets/img/ftSwarmDuino.png)](/ftSwarm/de/products/ftSwarmDuino)
+
+Upcycling für den ftDuino. Der ftSwarmDuino wird auf den I²C-Stecker des ftDuino-Controllers gesteckt und schon lassen sich die acht Eingänge und vier Ausgänge des ftDuino-Controllers im Swarm nutzen.
+
+</Card>
+
+</CardGrid>
+
+Aufgrund der geringen Größe ist es schwierig die Hardware nachzubauen. Deshalb bieten wir fertige Geräte unter [gundermann-software.de](https://gundermann-software.de/) an. Für alle die ihre eigene Platine herstellen wollen, stehen die benötigten Schaltplan-Dateien auch auf github zur Verfügung.
+
