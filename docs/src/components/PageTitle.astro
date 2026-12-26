@@ -1,0 +1,45 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { Icon } from '@astrojs/starlight/components';
+
+const icons = {
+  gettingstarted: 'rocket',
+  programming: 'open-book',
+  ide: 'laptop',
+  remote: 'setting',
+  firmware: 'download',
+  'cpp-api': 'document',
+  products: 'puzzle',
+  faq: 'question-circle',
+} as const;
+
+const [, section] = Astro.locals.starlightRoute.id.split('/');
+const icon = icons[section as keyof typeof icons];
+---
+
+{icon ? (
+  <div class="page-title">
+    <Icon name={icon} size="1.75rem" />
+    <Default />
+  </div>
+) : <Default />}
+
+<style>
+  .page-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    color: var(--sl-color-text-accent);
+  }
+
+  .page-title :global(svg) {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-block-start: 1.4rem;
+  }
+
+  .page-title :global(h1) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

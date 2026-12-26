@@ -1,0 +1,134 @@
+/* Starlight's color tokens apply to its navigation, content, and controls. */
+:root,
+::backdrop {
+  --sl-color-gray-3: #c3ccda;
+  --sl-color-bg-inline-code: #272b35;
+  --sl-color-accent-low: #14284e;
+  --sl-color-accent: #afcbff;
+  --sl-color-accent-high: #c4d8ff;
+  --sl-color-text-accent: var(--sl-color-accent-high);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-gray-3: #484f5e;
+  --sl-color-bg-inline-code: var(--sl-color-gray-6);
+  --sl-color-accent-low: #e8efff;
+  --sl-color-accent: #1c3e80;
+  --sl-color-accent-high: #16356f;
+  --sl-color-text-accent: var(--sl-color-accent);
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--sl-color-text-accent);
+  outline-offset: 0.125rem;
+}
+
+/* The search shortcut remains available through aria-keyshortcuts. */
+site-search button[data-open-modal] > kbd {
+  display: none !important;
+}
+
+.sl-markdown-content {
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content figcaption {
+  font-size: var(--sl-text-sm);
+}
+
+/* Retain the layouts used by the migrated product and API content. */
+.sl-markdown-content :is(.gallery, .table-2-col, .table-3-col, .flex-container, .apicontainer, .vehicle-content, .img-and-text) {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: start;
+}
+
+.sl-markdown-content :is(.gallery, .table-2-col, .table-3-col, .flex-container, .apicontainer, .vehicle-content, .img-and-text) > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.sl-markdown-content .gallery figure {
+  text-align: center;
+}
+
+.sl-markdown-content .gallery img,
+.sl-markdown-content .apiimg img {
+  width: 100%;
+  height: 7rem;
+  object-fit: contain;
+}
+
+.sl-markdown-content .apiimg {
+  font-size: var(--sl-text-sm);
+  text-align: center;
+}
+
+.sl-markdown-content .headline {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sl-markdown-content .hidden {
+  display: none;
+}
+
+.sl-markdown-content kbd {
+  background: var(--sl-color-bg-inline-code);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.3em;
+}
+
+.sl-markdown-content :is(.black, .red, .green, .blue, .yellow, .orange, .cyan, .pink, .magenta, .gray) {
+  color: var(--legacy-signal-color, var(--sl-color-text));
+  font-weight: 600;
+}
+
+.sl-markdown-content .red { --legacy-signal-color: #ffb6b9; }
+.sl-markdown-content .green { --legacy-signal-color: #a6e3ae; }
+.sl-markdown-content .blue { --legacy-signal-color: #abcaff; }
+.sl-markdown-content .yellow { --legacy-signal-color: #f3e19c; }
+.sl-markdown-content .orange { --legacy-signal-color: #ffcb9c; }
+.sl-markdown-content .cyan { --legacy-signal-color: #a8e7ed; }
+.sl-markdown-content .pink { --legacy-signal-color: #f9c5e1; }
+.sl-markdown-content .magenta { --legacy-signal-color: #f2b9f4; }
+
+[data-theme='light'] .sl-markdown-content .red { --legacy-signal-color: #781926; }
+[data-theme='light'] .sl-markdown-content .green { --legacy-signal-color: #1c522c; }
+[data-theme='light'] .sl-markdown-content .blue { --legacy-signal-color: #193e7e; }
+[data-theme='light'] .sl-markdown-content .yellow { --legacy-signal-color: #594900; }
+[data-theme='light'] .sl-markdown-content .orange { --legacy-signal-color: #753500; }
+[data-theme='light'] .sl-markdown-content .cyan { --legacy-signal-color: #00515b; }
+[data-theme='light'] .sl-markdown-content .pink { --legacy-signal-color: #782750; }
+[data-theme='light'] .sl-markdown-content .magenta { --legacy-signal-color: #6a286d; }
+
+.sl-markdown-content .options-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.sl-markdown-content .options-group legend {
+  margin: 0;
+  padding-inline: 0.25rem;
+}
+
+.sl-markdown-content .options-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sl-markdown-content li img {
+  vertical-align: middle;
+}
