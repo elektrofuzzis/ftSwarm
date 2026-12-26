@@ -1,6 +1,6 @@
 # ftSwarm documentation
 
-Run `npm ci` and `npm run dev` in this directory with Node.js 22.23.4 or newer. Open the `/ftSwarm/` path on the local server. Run `npm run build` for a production build in `dist/`, then `npm run preview` to preview it locally.
+Run `pnpm ci` and `pnpm dev` in this directory with Node.js 22.23.4 or newer. Open the `/ftSwarm/` path on the local server. Run `pnpm build` for a production build in `dist/`, then `pnpm preview` to preview it locally.
 
 English and German pages live in `src/content/docs/en/` and `src/content/docs/de/`. Use the same relative path for each translation so the language picker opens the equivalent page. Existing pages with mixed-case URLs use explicit slugs to retain them. The left menu and its translated labels are defined in `sidebar.mjs`.
 
